@@ -5166,7 +5166,9 @@
     "description": "Centavo de bronce de la primera serie del peso moneda nacional, con el escudo argentino en el anverso y la Libertad de Oudine en el reverso.",
     "description_en": "Bronze centavo from the first peso moneda nacional series, with the Argentine coat of arms on the obverse and Oudine's Liberty on the reverse.",
     "mintage": 531500,
-    "addedon": "20-11-2026"
+    "addedon": "20-11-2026",
+    "sold": true,
+    "soldon": "30-11-2026"
   },
   {
     "price": 20,
