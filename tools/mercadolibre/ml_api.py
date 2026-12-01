@@ -166,8 +166,16 @@ class MLClient:
         delay = 2
         refreshed = False
         for attempt in range(retries + 1):
-            status, data = _http(method, url, body,
-                                 headers={"Authorization": f"Bearer {self.token()}"})
+            try:
+                status, data = _http(method, url, body,
+                                     headers={"Authorization": f"Bearer {self.token()}"})
+            except (TimeoutError, ConnectionError, urllib.error.URLError):
+                # Network hiccup: retry idempotent calls only (a POST could duplicate).
+                if method in ("GET", "PUT") and attempt < retries:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                raise
             if 200 <= status < 300:
                 return data
             if status == 401 and not refreshed:
@@ -193,17 +201,26 @@ class MLClient:
     # ── Helpers ─────────────────────────────────────────────
 
     def items_multiget(self, ids, attributes=None):
-        """GET /items?ids=... in batches of 20. Returns list of item bodies."""
-        out = []
-        ids = list(ids)
-        for i in range(0, len(ids), 20):
-            params = {"ids": ",".join(ids[i:i + 20])}
-            if attributes:
-                params["attributes"] = attributes
-            for entry in self.get("/items", **params):
-                if entry.get("code") == 200:
-                    out.append(entry["body"])
-        return out
+        """Item bodies for the given ids.
+
+        ML deprecated the multiget GET /items?ids=... (403 ResourceDeprecated,
+        2026-11-30), so each item is fetched with GET /items/{id}, a few in
+        parallel. Items that fail with 403/404 are skipped, like the multiget did.
+        """
+        from concurrent.futures import ThreadPoolExecutor
+        self.token()  # refresh once up front, not concurrently in the workers
+        params = {"attributes": attributes} if attributes else {}
+
+        def one(item_id):
+            try:
+                return self.get(f"/items/{item_id}", **params)
+            except MLError as e:
+                if e.status in (403, 404):
+                    return None
+                raise
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            return [b for b in pool.map(one, list(ids)) if b]
 
     def seller_item_ids(self, status=None):
         """All listing ids of the authenticated seller (scan mode, no 1000 cap)."""
