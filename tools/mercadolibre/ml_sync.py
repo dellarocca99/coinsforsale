@@ -5,7 +5,7 @@ After changing items.json / ml_state.json with --apply, the tool commits and
 pushes (that is what deploys the site). Use --no-push or --no-commit to skip.
 
     python tools/mercadolibre/ml_sync.py auth [--code <code-or-redirect-url>]
-    python tools/mercadolibre/ml_sync.py reconcile [--apply] [--close-sold]
+    python tools/mercadolibre/ml_sync.py reconcile [--apply] [--close-sold] [--fix-sku] [--rematch]
     python tools/mercadolibre/ml_sync.py price <idx...>
     python tools/mercadolibre/ml_sync.py publish (<idx...> | --new) [--apply]
     python tools/mercadolibre/ml_sync.py sold-web <idx> [--qty N] [--apply]
@@ -230,32 +230,113 @@ def is_live(ml_item):
     return ml_item.get("status") in ("active", "paused")
 
 
-def match_listings(items, ml_items):
-    """Assign each ML listing to an items.json index by title similarity.
+PHOTO_SAME = 0.99  # similarity of the same photo re-encoded by ML (different photos: < 0.96)
 
-    Returns ({ml_id: (index, score)}, [unmatched ml_items]). One live listing
-    per coin; sold listings up to the coin's stock; closed-unsold listings are
-    attached as history. Among equally good candidates (identical coins), the
-    one whose state agrees wins, then the closest SKU.
+
+def _photo_vec(img):
+    """Grayscale 48×48, zero-mean, unit-norm vector: the dot product of two is
+    their correlation (1.0 = same photo, even after ML re-encodes/resizes it)."""
+    small = img.convert("L").resize((48, 48))
+    px = list(getattr(small, "get_flattened_data", small.getdata)())  # getdata: Pillow < 12
+    mean = sum(px) / len(px)
+    v = [p - mean for p in px]
+    norm = sum(x * x for x in v) ** 0.5 or 1.0
+    return [x / norm for x in v]
+
+
+class PhotoMatcher:
+    """Similarity between an ML listing's pictures and a coin's images in images/.
+
+    Only used to break ties between listings with identical titles (several
+    20 Centavos 1908…): titles can't tell them apart and the old Excel SKUs
+    were shifted, but the photos are exactly the coin each listing shows.
     """
+
+    def __init__(self, items):
+        self.items = items
+        self._ml, self._local = {}, {}
+        try:
+            from PIL import Image  # noqa: F401
+            self.ok = True
+        except ImportError:
+            self.ok = False
+            print("ATENCIÓN: sin Pillow no puedo desempatar por fotos (pip install pillow).")
+
+    def _ml_vecs(self, ml):
+        if ml["id"] not in self._ml:
+            import io
+            import urllib.request
+            from PIL import Image
+            vecs = []
+            for p in (ml.get("pictures") or [])[:2]:
+                url = p.get("secure_url") or p.get("url")
+                try:
+                    with urllib.request.urlopen(url, timeout=30) as r:
+                        vecs.append(_photo_vec(Image.open(io.BytesIO(r.read()))))
+                except Exception as e:
+                    print(f"  (no pude bajar una foto de {ml['id']}: {e})")
+            self._ml[ml["id"]] = vecs
+        return self._ml[ml["id"]]
+
+    def _local_vecs(self, idx):
+        if idx not in self._local:
+            from PIL import Image
+            vecs = []
+            for rel in self.items[idx].get("images", [])[:2]:
+                path = ROOT / rel
+                if path.exists():
+                    vecs.append(_photo_vec(Image.open(path)))
+            self._local[idx] = vecs
+        return self._local[idx]
+
+    def similarity(self, ml, idx):
+        if not self.ok:
+            return 0.0
+        a, b = self._ml_vecs(ml), self._local_vecs(idx)
+        return max((sum(x * y for x, y in zip(u, w)) for u in a for w in b), default=0.0)
+
+
+def match_listings(items, ml_items, known=None, photos=None):
+    """Assign each ML listing to an items.json index.
+
+    Returns ({ml_id: (index, score)}, [unmatched ml_items], {ml_id: photo_sim}).
+    One live listing per coin; sold listings up to the coin's stock;
+    closed-unsold listings are attached as history.
+
+    Priority for each (listing, coin) pair:
+      1. `known`: the mapping already in ml_state.json (curated; never re-derived),
+      2. title similarity,
+      3. photo similarity (`photos`, a PhotoMatcher) — only computed when a listing
+         has several candidates with the same best title score,
+      4. listing/coin state agree (live ↔ available, sold ↔ sold),
+      5. closest SELLER_SKU (unreliable for Excel-era listings: last resort).
+    The third value lists the photo-decided ties, for the report.
+    """
+    known = known or {}
     toks = [pol.item_tokens(it) for it in items]
-    pairs = []
+    pairs, photo_ties = [], {}
     for ml in ml_items:
         sku = sku_of(ml)
         sku = int(sku) if sku and sku.isdigit() else None
         sold_ml = ml.get("sold_quantity", 0) > 0
-        for i, it in enumerate(items):
-            s = pol.match_score(ml["title"], it, toks[i])
-            if s < MIN_SCORE:
-                continue
+        cands = [(pol.match_score(ml["title"], it, toks[i]), i) for i, it in enumerate(items)]
+        cands = [(s, i) for s, i in cands if s >= MIN_SCORE]
+        top = max((s for s, _ in cands), default=None)
+        tied = [i for s, i in cands if s == top]
+        sims = {}
+        if photos and len(tied) > 1 and ml["id"] not in known:
+            sims = {i: photos.similarity(ml, i) for i in tied}
+            photo_ties[ml["id"]] = sims
+        for s, i in cands:
+            it = items[i]
             agrees = bool((is_live(ml) and is_available(it)) or
                           (not is_live(ml) and sold_ml and it.get("sold")))
             dist = abs(sku - i) if sku is not None else 10 ** 6
-            pairs.append((s, agrees, -dist, ml["id"], i))
+            pairs.append((known.get(ml["id"]) == i, s, sims.get(i, 0.0), agrees, -dist, ml["id"], i))
     pairs.sort(reverse=True)
     by_id = {m["id"]: m for m in ml_items}
     live_used, sold_used, assigned = set(), Counter(), {}
-    for s, _, _, mid, i in pairs:
+    for _, s, _, _, _, mid, i in pairs:
         if mid in assigned:
             continue
         ml = by_id[mid]
@@ -270,7 +351,7 @@ def match_listings(items, ml_items):
             sold_used[i] += 1
         assigned[mid] = (i, s)
     unmatched = [m for m in ml_items if m["id"] not in assigned]
-    return assigned, unmatched
+    return assigned, unmatched, photo_ties
 
 
 def cmd_reconcile(args):
@@ -284,11 +365,17 @@ def cmd_reconcile(args):
         ids.update(client.seller_item_ids(status))
     print(f"Publicaciones en ML: {len(ids)}")
     fields = ("id,title,status,sub_status,price,sold_quantity,available_quantity,seller_custom_field,"
-              "attributes,category_id,listing_type_id,date_created,last_updated,permalink,condition,shipping")
+              "attributes,category_id,listing_type_id,date_created,last_updated,permalink,condition,shipping,"
+              "pictures")
     ml_items = client.items_multiget(sorted(ids), attributes=fields)
     by_id = {m["id"]: m for m in ml_items}
 
-    assigned, unmatched = match_listings(items, ml_items)
+    # The mapping already saved wins: it was checked against the photos, while
+    # titles can't tell identical coins apart. --rematch ignores it.
+    known = {} if args.rematch else {
+        mid: int(k) for k, v in st["listings"].items()
+        for mid in {v.get("ml_id"), *v.get("history", [])} if mid}
+    assigned, unmatched, photo_ties = match_listings(items, ml_items, known, PhotoMatcher(items))
     per_item = defaultdict(list)
     for mid, (i, s) in assigned.items():
         per_item[i].append(by_id[mid])
@@ -316,13 +403,30 @@ def cmd_reconcile(args):
     for mid, (i, s) in assigned.items():
         if s < 0.75:
             doubtful.append((f"{s:.2f}", mid, repr(by_id[mid]["title"]), "->", f"[{i}]", pol.label(items[i])))
+    # Title ties decided by photo: flag the ones where the photo isn't clearly that coin.
+    photo_doubt = []
+    for mid, sims in photo_ties.items():
+        if mid not in assigned:
+            continue
+        i = assigned[mid][0]
+        if sims.get(i, 0.0) < PHOTO_SAME:
+            best = max(sims, key=sims.get)
+            photo_doubt.append((mid, by_id[mid]["status"], f"-> [{i}] foto {sims.get(i, 0.0):.3f}",
+                                f"(la más parecida: [{best}] {sims[best]:.3f})"))
 
     def section(title, rows):
         print(f"\n{title}: {len(rows)}")
         for r in rows:
             print("  " + "  ".join(str(x) for x in r))
 
-    print(f"Asignadas por título: {len(assigned)}  (con SKU distinto al índice actual: {len(wrong_sku)})")
+    saved = {mid: int(k) for k, v in st["listings"].items()
+             for mid in {v.get("ml_id"), *v.get("history", [])} if mid}
+    moved = [(mid, by_id[mid]["status"], f"[{saved[mid]}] -> [{i}]", pol.label(items[i]))
+             for mid, (i, _) in assigned.items() if mid in saved and saved[mid] != i]
+    print(f"Asignadas: {len(assigned)}  (mapeo guardado respetado: {sum(1 for m in assigned if m in known)}, "
+          f"desempatadas por foto: {len(photo_ties)}, con SKU distinto al índice: {len(wrong_sku)})")
+    section("CAMBIAN respecto del mapeo guardado (revisar antes de --apply)", moved)
+    section("Desempates por foto dudosos (revisar)", photo_doubt)
     section("Vendidas en la web pero VIVAS en ML (se cierran con --close-sold)", sold_web_live)
     section("Vendidas en ML pero DISPONIBLES en la web (procesar con sync-orders --since)", sold_ml_available)
     section("Disponibles en la web SIN publicación viva en ML (candidatas a publish)", available_unlisted)
@@ -340,6 +444,7 @@ def cmd_reconcile(args):
             "assigned": {mid: v[0] for mid, v in assigned.items()},
             "sold_web_live": sold_web_live, "sold_ml_available": sold_ml_available,
             "available_unlisted": available_unlisted, "doubtful": doubtful,
+            "moved": moved, "photo_doubt": photo_doubt,
             "unmatched": [(x["id"], x["status"], x["title"]) for x in unmatched],
         }, f, ensure_ascii=False, indent=2)
     print(f"Reporte completo: {REPORT_PATH}")
@@ -762,6 +867,8 @@ def main():
     p = add("reconcile", cmd_reconcile)
     p.add_argument("--close-sold", action="store_true", help="cerrar en ML las vendidas en la web")
     p.add_argument("--fix-sku", action="store_true", help="corregir SELLER_SKU de las publicaciones vivas al índice actual")
+    p.add_argument("--rematch", action="store_true",
+                   help="ignorar el mapeo guardado y rehacerlo por título + fotos (revisar 'CAMBIAN' antes de --apply)")
     p = add("price", cmd_price, mutating=False)
     p.add_argument("indices", type=int, nargs="+")
     p.add_argument("--offline", action="store_true", help="no consultar el costo de envío a ML")

@@ -36,6 +36,15 @@ Items con `book: true` y `book_type` (`catalog` / `album`) se sincronizan igual,
 - `POST /items/validate` siempre devuelve 400 con el warning `shipping.lost_me1_by_user` (la cuenta solo tiene ME2): es inofensivo, el alta real funciona.
 - Las medidas del paquete van como atributos `SELLER_PACKAGE_*`, no en `shipping.dimensions`.
 - Los SKU de las publicaciones de la época Excel estaban corridos (se insertaron monedas a mitad del array); `reconcile` matchea por título y `--fix-sku` los corrigió. Por eso `items.json` es append-only.
+- `GET /items?ids=` (multiget) devuelve 403 `ResourceDeprecated` desde 2026-11-30: `items_multiget` pide cada item por separado (en paralelo).
+
+## Mapeo índice → publicación (lección 2026-11-30)
+
+El primer `reconcile` desempató los títulos repetidos (nueve "20 Centavos 1908", siete "1899"…) por cercanía del SKU corrido, y cruzó 30 publicaciones: cada una mostraba las fotos y el precio de otra moneda. Se detectó porque `reprice` proponía saltos de −80 % / +490 %. Se corrigió comparando fotos (ML vs `images/`) y se reescribieron los SKU.
+- `reconcile` ahora **respeta el mapeo de `ml_state.json`** y solo matchea las publicaciones que no conoce: título → **fotos** (desempate de títulos iguales, con Pillow) → estado → SKU.
+- `reconcile --rematch` rehace todo por título + fotos; revisar la sección "CAMBIAN respecto del mapeo guardado" antes de `--apply`.
+- Si `reprice` propone cambios grandes que no son por el dólar ni por cruzar el umbral del envío gratis (≥ $50.000), sospechar del mapeo antes de aplicar.
+- Hubo publicaciones Excel con fotos duplicadas de otra moneda (se arreglaron con `update <idx> --fields pictures`).
 
 ## Política de precios (validada con el usuario 2026-11-04)
 
@@ -66,7 +75,7 @@ Al empezar una sesión de trabajo con la tienda, conviene correr `sync-orders` (
 
 ```
 auth [--code "<URL redirigida o code>"]     # una vez: login OAuth
-reconcile [--apply] [--close-sold]          # conciliar ML vs items.json; --apply guarda mapeo y config (categoría, tipo de publicación, IDs de atributos)
+reconcile [--apply] [--close-sold] [--fix-sku] [--rematch]   # conciliar ML vs items.json; --apply guarda mapeo y config (categoría, tipo de publicación, IDs de atributos)
 price <idx...> [--offline]                  # solo calcula precio/título, no cambia nada
 publish (<idx...> | --new) [--apply] [--force]
 sold-web <idx> [--qty N] [--apply]
