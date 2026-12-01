@@ -1237,7 +1237,9 @@
       "images/presidentes-3.jpg",
       "images/presidentes-4.jpg",
       "images/presidentes-5.jpg"
-    ]
+    ],
+    "sold": true,
+    "soldon": "30-11-2026"
   },
   {
     "price": 8,
@@ -5024,7 +5026,9 @@
       "images/cunietti_1989-2.jpeg",
       "images/cunietti_1989-3.jpeg"
     ],
-    "addedon": "17-11-2026"
+    "addedon": "17-11-2026",
+    "sold": true,
+    "soldon": "26-11-2026"
   },
   {
     "title": "1 Dollar \"Peace\" 1928",
