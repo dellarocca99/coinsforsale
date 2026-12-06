@@ -4,10 +4,11 @@ Solo reglas consolidadas. El porqué de cada regla está en `SKILL.md` → "Meto
 
 ## Antes de empezar
 
-1. **Chrome visible toda la tanda:** lado a lado con la app de Claude, y la pantalla sin apagarse (subir el apagado de pantalla en la configuración de energía de Windows si el usuario se va a alejar). Tapado o con la pantalla apagada, Chrome congela la pestaña.
-2. `python .claude/skills/facebook-coins/plan_tanda.py --eventos` → escribe `_plan.json`. Confirmar antes cotización y línea de eventos.
-3. Mostrarle la tanda al usuario (monedas, grupos, cantidad). **Un OK explícito autoriza esa tanda**; sin OK no se publica.
-4. `python .claude/skills/facebook-coins/siguiente_paso.py --ver 1`
+1. **Chrome visible toda la tanda:** lado a lado con la app de Claude, y la pantalla sin apagarse (subir el apagado de pantalla en la configuración de energía de Windows si el usuario se va a alejar). Tapado o con la pantalla apagada, Chrome congela la pestaña. Si la sesión tiene la herramienta de mantener la compu despierta (`request_keep_awake`), pedirla al arrancar.
+2. `python .agents/skills/facebook-coins/plan_tanda.py` (+ `--eventos` si `_eventos` tiene eventos próximos) → escribe `_plan.json`. En Windows, con `PYTHONIOENCODING=utf-8` para que los emojis no rompan la consola.
+3. Mostrarle al usuario en un solo mensaje: cotización, línea de eventos (o "sin eventos"), monedas, pasos/grupos, y las vendidas que siguen con posts. **Un OK explícito autoriza esa tanda**; sin OK no se publica.
+4. Chequear que Claude in Chrome esté conectado y la sesión de Facebook abierta (navegar al primer grupo y leer la página). Si pide login o un checkpoint, frenar: lo resuelve el usuario.
+5. `python .agents/skills/facebook-coins/siguiente_paso.py --ver 1`
 
 ## Guard — antes de cada acción en el navegador
 
@@ -50,5 +51,5 @@ No hace falta pausa adicional: el procedimiento tarda 2–3 min por compositor, 
 ## Verificación final
 
 - `<url del grupo>/my_posted_content` y `/my_pending_content` muestran "Publicadas · N" y "Pendientes · N". Es más confiable que el feed (carga por partes) y que la búsqueda (tarda en indexar).
-- Grupos moderados: los posts aparecen en pendientes hasta la aprobación.
+- Grupos moderados: los posts aparecen en pendientes hasta la aprobación. Al empezar la tanda siguiente, mirar `/my_pending_content` de los moderados: un post de la tanda anterior que ya no está ni en pendientes ni en publicadas fue **rechazado** — reportarlo y, si el motivo es una regla nueva (como el rechazo por link del 16-09), anotarla en `groups.json`.
 - `_plan.json` y `_posted.json` están gitignoreados.

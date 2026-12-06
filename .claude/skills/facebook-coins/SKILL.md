@@ -1,6 +1,6 @@
 ---
 name: facebook-coins
-description: Publica monedas de items.json en grupos de numismática de Facebook y en el perfil personal, una publicación por moneda, en tandas curadas por "programa" (variadas, Indian cents, argentinas del s.XIX, premium, etc.). Usar cuando el usuario quiera publicar o promocionar monedas en Facebook. Para publicar, seguir PUBLICAR.md.
+description: Publica monedas de items.json en grupos de numismática de Facebook, una publicación por moneda, en tandas curadas (premium + variadas, nunca publicadas y nuevas primero). Usar cuando el usuario quiera publicar o promocionar monedas en Facebook, o cuando corra la tarea programada facebook-coins-tanda. Para publicar, seguir PUBLICAR.md.
 ---
 
 # Publicación de monedas en Facebook
@@ -17,10 +17,18 @@ Arma tandas de publicaciones de monedas de `items.json` y las publica en grupos 
 
 Para publicar, **leé `PUBLICAR.md`**: tiene solo el procedimiento y las reglas operativas. Este archivo es el contexto de fondo.
 
-## Antes de cada tanda: dos confirmaciones
+## Antes de cada tanda: un solo OK
 
-1. **Cotización.** `render_post.py` trae el dólar blue venta de `dolarapi.com` — la misma fuente que usa la web ([currency.js](../../../currency.js)), así que el precio del post coincide con el que ve el comprador si entra a fedixcoins.com.ar. Mostrale el valor y que lo confirme. Si quiere otro, `--rate <valor>`.
-2. **Línea de eventos.** Preguntá **una vez por tanda** (no por post) si va la línea de entrega en eventos (Coin Show Buenos Aires, Jornadas de Mar del Plata). Si sí, `--eventos`.
+Mostrale al usuario, juntos, y esperá **un OK explícito** (autoriza esa tanda y nada más):
+
+1. **Cotización.** `render_post.py` trae el dólar blue venta de `dolarapi.com` — la misma fuente que usa la web ([currency.js](../../../currency.js)), así que el precio del post coincide con el que ve el comprador si entra a fedixcoins.com.ar. Si quiere otro, `--rate <valor>`.
+2. **Línea de eventos.** Sale de `groups.json` → `_eventos` (nombre + fecha) y solo incluye eventos con fecha ≥ hoy: los pasados desaparecen solos. Si hay eventos próximos, proponé `--eventos`; si el usuario menciona un evento nuevo, agregalo a `_eventos` antes de armar el plan.
+3. **La tanda**: monedas, pasos y grupos que imprime `plan_tanda.py`.
+4. **Vendidas con posts**: `plan_tanda.py` lista las monedas vendidas en los últimos 30 días que siguen publicadas en grupos. Pasáselas al usuario para que las marque como vendidas o las borre (no lo hagas vos sin que lo pida).
+
+## Modo programado
+
+La tarea programada `facebook-coins-tanda` arma la tanda sola y la deja lista; **no publica sin el OK del usuario en esa sesión** (publicar en grupos es contenido público). Como el guard exige Chrome visible y la pantalla encendida, la tarea corre a una hora en que el usuario suele estar en la compu; si no contesta, la tanda queda sin publicar y no pasa nada: la próxima corrida arma otra.
 
 ## Uso
 
@@ -34,7 +42,7 @@ python .claude/skills/facebook-coins/render_post.py --index 39 --grupo paseo-num
 |---|---|
 | `--index N` | Índice en `items.json`, repetible |
 | `--all` | Todos los disponibles (excluye `sold` y `book`) |
-| `--eventos` | Agrega la línea 🤝 de entrega en eventos |
+| `--eventos` | Agrega la línea 🤝 con los eventos próximos de `groups.json` → `_eventos` |
 | `--grupo <slug>` | Aplica las reglas del grupo según `groups.json` |
 | `--rate <n>` | Cotización fija; evita la llamada de red |
 
@@ -46,7 +54,7 @@ Las fotos del post salen de `item["images"]`, rutas relativas a la raíz del rep
 🪙 {título}
 {🏳️ país}  ·  {año}
 
-▪️ Estado / Región / Disponibles / Denominación / Ceca / Peso / Diámetro / Composición / Referencia
+▪️ Estado / Región / Denominación / Variante / Ceca / Peso / Diámetro / Composición / Tirada / Referencia
 
 💵 ${precio en ARS}
 
@@ -54,13 +62,13 @@ Las fotos del post salen de `item["images"]`, rutas relativas a la raíz del rep
 
 📍 La pieza se encuentra en Mar del Plata. Envíos a todo el país.
 💳 Pago por transferencia bancaria, Mercado Pago o efectivo.
-🤝 Se puede coordinar entrega en eventos (...)          ← opcional, se pregunta por tanda
+🤝 Se puede coordinar entrega en eventos: X (dd/mm)…    ← opcional, solo eventos próximos de _eventos
 🔗 Más piezas como esta en https://fedixcoins.com.ar    ← se omite donde la promo está prohibida
 ```
 
 Decisiones fijas: **sin hashtags**, **sin línea de contacto** (ni WhatsApp ni CTA de MD), conservación **solo con el código** (`XF`, `VF+`, `VF Details`), sin traducir.
 
-El renderizador replica la lógica de la web para no contradecirla nunca: título vía `getItemTitle` ([i18n.js:124](../../../i18n.js)), orden y labels del punteo vía el array `specs` ([item.js:116](../../../item.js)), precio vía `formatPrice` + dólar blue ([currency.js](../../../currency.js)). **Si cambia la ficha de la web, hay que reflejarlo acá.**
+El renderizador replica la lógica de la web para no contradecirla nunca: título vía `getItemTitle` ([i18n.js:132](../../../i18n.js)), orden y labels del punteo vía el array `specs` ([item.js:131](../../../item.js)), precio vía `formatPrice` + dólar blue ([currency.js](../../../currency.js)). **Si cambia la ficha de la web, hay que reflejarlo acá** (pasó: la web dejó de mostrar el stock y sumó Variante y Tirada, y el post seguía con "Disponibles: 100" — corregido 2026-12-06). `quantity` es stock interno: **nunca va en el post**.
 
 País y año no van en el punteo: ya están en la línea bajo el título, igual que en el eyebrow de la web.
 
@@ -90,11 +98,14 @@ En modo multi-grupo (el default) el texto es uno por compositor, así que lo que
 
 El catálogo cambia seguido (ventas, altas). **Recontá siempre en el momento**, no confíes en números anotados.
 
-- **78 no tienen `title`** y caen al fallback `denomination + year`. Se leen bien, pero **hay repetidos** (cinco "5 Centavos 1898" como piezas distintas). No pongas dos monedas del mismo título en la misma tanda ni en el mismo grupo: parecen post duplicado.
-- **La ficha técnica ya está cargada**: 169 de 170 con `reference` (KM#) y 169 con módulo y peso, vía la skill `numista-enrich`. El punteo típico pasó de 3 líneas a 7.
-- **Todas tienen descripción**, escrita por tipo de Numista (60 textos para 154 monedas), en español e inglés.
-- `composition` está completa en las 170.
+- Muchas no tienen `title` y caen al fallback `denomination + year`. Se leen bien, pero **hay repetidos** (varias "5 Centavos 1898", dos "10 Kreuzer 1872" como piezas distintas). No pongas dos monedas del mismo título en la misma tanda ni en el mismo grupo: parecen post duplicado.
+- `plan_tanda.py` solo toma monedas con `numista_id` (ficha técnica cargada por `numista-enrich`). Una moneda recién dada de alta sin `numista_id` no entra en ninguna tanda: si el plan no muestra las nuevas, correr `numista-enrich` primero.
 - Los ítems con `book: true` son libros, no monedas: `--all` los excluye y un `--index` explícito avisa.
+- Los `"ml": false` (solo web, p. ej. el oro) **sí** van a Facebook: esa marca es solo para MercadoLibre.
+
+## Selección de la tanda (`plan_tanda.py`)
+
+Por defecto 3 premium (> USD 60) + 2 variadas (USD 15–60, con descripción y KM#). En las dos categorías el orden es: **nunca publicadas** → **nuevas** (mismo criterio que la cinta "Nuevo" de la web: `addedon` < 1 mes) → precio. Una moneda ya publicada en todos los grupos abiertos hoy no se elige (antes se volvían a elegir las más caras y el plan quedaba vacío). Las variadas prefieren además un país que la tanda no tenga. Con `--indices` se fija la tanda a mano.
 
 ## Metodología que funcionó
 
@@ -172,5 +183,6 @@ Las reglas formales están en `/about` → "Reglas de los administradores del gr
 ## Notas
 
 - `items.json` vive en OneDrive y **puede cambiar entre lecturas**. Releé los conteos en el momento en vez de confiar en números de una conversación previa.
-- `_rate.json` es cache local de la cotización (gitignored, con el mismo corte de las 04:00 que usa `currency.js`). `render_post.py` está cubierto por el `*.py` del `.gitignore`, igual que el script de la skill de MercadoLibre.
+- `_rate.json` es cache local de la cotización (gitignored, con el mismo corte de las 04:00 que usa `currency.js`). Los scripts (`*.py`) están versionados por una excepción en `.gitignore`; `_plan.json` y `_posted.json` no.
+- Hay dos copias de la skill: `.claude/skills/facebook-coins/` (la que usa Claude, canónica) y `.agents/skills/facebook-coins/` (Codex). Al cambiar una, copiar a la otra. **El `_posted.json` que cuenta es el de `.claude/`** (el de `.agents/` es una copia vieja): es el registro de lo publicado.
 - Como el post lleva fotos adjuntas, Facebook lo trata como post de fotos y deja la URL de la línea 🔗 como texto plano, sin tarjeta de preview: no se convierte en "link post".

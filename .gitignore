@@ -15,3 +15,7 @@ Janson*.pdf
 # Etiquetas: generador versionado, PDFs de salida no
 !tools/etiquetas/*.py
 tools/etiquetas/salida/
+
+# Skill de Facebook: scripts versionados (el registro _posted.json y _plan.json no)
+!.claude/skills/facebook-coins/*.py
+!.agents/skills/facebook-coins/*.py

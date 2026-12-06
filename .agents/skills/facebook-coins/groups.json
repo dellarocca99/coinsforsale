@@ -1,5 +1,7 @@
 {
   "_nota": "Relevado el 2026-09-07 leyendo la seccion formal 'Reglas de los administradores del grupo' del /about y los posts destacados. promo:false solo donde promocionar esta prohibido. prefijo: texto obligatorio en la primera linea. moderado:true = el post espera aprobacion. Un grupo ausente de este archivo no se publica.",
+  "_eventos_nota": "Eventos donde se puede coordinar entrega (linea 🤝 con --eventos). Solo salen los de fecha >= hoy; los pasados se ignoran solos. Formato: {\"nombre\": \"Coin Show Buenos Aires\", \"fecha\": \"YYYY-MM-DD\"}. Historial: Coin Show Buenos Aires 2026-11-14, Jornadas de Mar del Plata 2026-11-21.",
+  "_eventos": [],
   "numismatica-mar-del-plata": {
     "nombre": "Numismática Mar del Plata",
     "url": "https://www.facebook.com/groups/554054766732047",
