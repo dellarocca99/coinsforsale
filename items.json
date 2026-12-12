@@ -5345,6 +5345,8 @@
     "description": "El Morgan Dollar, el dólar de plata más coleccionado de Estados Unidos, diseñado por George T. Morgan. 1886 fue uno de los años de mayor acuñación de la serie en Filadelfia.",
     "description_en": "The Morgan dollar, the most collected US silver dollar, designed by George T. Morgan. 1886 was one of the highest-mintage years of the series at Philadelphia.",
     "mintage": 19963000,
-    "addedon": "22-11-2026"
+    "addedon": "22-11-2026",
+    "sold": true,
+    "soldon": "12-12-2026"
   }
 ]
