@@ -4761,7 +4761,9 @@
     "reference": "KM# 94",
     "numista_id": 2296,
     "mintage": 19847500,
-    "addedon": "17-11-2026"
+    "addedon": "17-11-2026",
+    "sold": true,
+    "soldon": "12-12-2026"
   },
   {
     "title": "Half Dollar \"Kennedy\" 1966 SMS",
