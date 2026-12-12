@@ -5295,7 +5295,9 @@
     "reference": "KM# 114",
     "numista_id": 10591,
     "mintage": 10016000,
-    "addedon": "22-11-2026"
+    "addedon": "22-11-2026",
+    "sold": true,
+    "soldon": "12-12-2026"
   },
   {
     "title": "Half Dollar \"Walking Liberty\" 1936",
