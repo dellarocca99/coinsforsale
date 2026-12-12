@@ -5320,7 +5320,9 @@
     "description": "El Walking Liberty Half Dollar de Adolph Weinman, con la Libertad avanzando hacia el sol naciente. El mismo diseño se reutilizó en las onzas de plata American Eagle.",
     "description_en": "Adolph Weinman's Walking Liberty half dollar, with Liberty striding toward the rising sun. The same design was later reused on the American Silver Eagle.",
     "mintage": 12614000,
-    "addedon": "22-11-2026"
+    "addedon": "22-11-2026",
+    "sold": true,
+    "soldon": "12-12-2026"
   },
   {
     "title": "1 Dollar \"Morgan\" 1886",
