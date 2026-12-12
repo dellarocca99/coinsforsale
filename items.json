@@ -5270,7 +5270,9 @@
     "reference": "KM# 114",
     "numista_id": 10591,
     "mintage": 8236000,
-    "addedon": "22-11-2026"
+    "addedon": "22-11-2026",
+    "sold": true,
+    "soldon": "12-12-2026"
   },
   {
     "title": "Quarter \"Barber\" 1900",
