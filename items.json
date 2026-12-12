@@ -5350,5 +5350,28 @@
     "addedon": "22-11-2026",
     "sold": true,
     "soldon": "12-12-2026"
+  },
+  {
+    "title": "1 Dollar \"Morgan\" 1887-S",
+    "denomination": "1 Dollar",
+    "price": 120,
+    "condition": "XF",
+    "country": "USA",
+    "mint": "San Francisco",
+    "composition": "Plata 0.900",
+    "year": 1887,
+    "images": [
+      "images/morgan_1887s-1.jpg",
+      "images/morgan_1887s-2.jpg"
+    ],
+    "diameter": "38.1 mm",
+    "weight": "26.73 g",
+    "currency": "Dollar",
+    "reference": "KM# 110",
+    "numista_id": 1492,
+    "description": "El Morgan Dollar, el dólar de plata más coleccionado de Estados Unidos, diseñado por George T. Morgan. Esta pieza de 1887 fue acuñada en San Francisco (letra S en el reverso) y su tirada fue de 1.771.000 ejemplares.",
+    "description_en": "The Morgan dollar, the most collected US silver dollar, designed by George T. Morgan. This 1887 piece was struck at San Francisco (S mintmark), with a mintage of 1,771,000.",
+    "mintage": 1771000,
+    "addedon": "12-12-2026"
   }
 ]
