@@ -132,6 +132,12 @@
   window.getItemTitle = (item) =>
     item.title || (item.denomination ? `${item.denomination} ${item.year}` : String(item.year));
 
+  // Escapes a value for use inside a double-quoted HTML attribute.
+  window.escAttr = (s) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
   window.waMessage = (title, country, link) => {
     const lang         = window.getLang();
     const countryLabel = T[lang]?.label_country ?? T.es.label_country;

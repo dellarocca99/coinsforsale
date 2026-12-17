@@ -396,7 +396,7 @@ function renderItems(items) {
     card.innerHTML = `
       <div class="carousel">
         ${hasMany ? `<button class="nav left"  data-gi="${gi}" data-dir="prev" aria-label="Previous image">${CHEV_LEFT}</button>` : ""}
-        <img class="carousel-img${item.sold ? " img-sold" : ""}" id="img-${gi}" src="${item.images[0]}" alt="${getItemTitle(item)}"${lazyAttr}>
+        <img class="carousel-img${item.sold ? " img-sold" : ""}" id="img-${gi}" src="${item.images[0]}" alt="${escAttr(getItemTitle(item))}"${lazyAttr}>
         ${hasMany ? `<button class="nav right" data-gi="${gi}" data-dir="next" aria-label="Next image">${CHEV_RIGHT}</button>` : ""}
         ${hasMany ? `<div class="dots" id="dots-${gi}">${dots}</div>` : ""}
         ${item.sold ? `<div class="sold-overlay"><span class="sold-stamp">${t("sold_badge")}</span></div>` : ""}
@@ -576,7 +576,7 @@ function renderBooks(items) {
     card.innerHTML = `
       <div class="carousel">
         ${hasMany ? `<button class="nav left"  data-gi="${gi}" data-dir="prev" aria-label="Previous image">${CHEV_LEFT}</button>` : ""}
-        <img class="carousel-img${item.sold ? " img-sold" : ""}" id="img-${gi}" src="${img0}" alt="${getItemTitle(item)}"${lazyAttr}>
+        <img class="carousel-img${item.sold ? " img-sold" : ""}" id="img-${gi}" src="${img0}" alt="${escAttr(getItemTitle(item))}"${lazyAttr}>
         ${hasMany ? `<button class="nav right" data-gi="${gi}" data-dir="next" aria-label="Next image">${CHEV_RIGHT}</button>` : ""}
         ${hasMany ? `<div class="dots" id="dots-${gi}">${dots}</div>` : ""}
         ${item.sold ? `<div class="sold-overlay"><span class="sold-stamp">${t("sold_badge")}</span></div>` : ""}
