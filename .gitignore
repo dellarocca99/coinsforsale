@@ -24,3 +24,7 @@ tools/etiquetas/salida/
 !.claude/hooks/*.py
 !.claude/skills/alta-monedas/*.py
 !.agents/skills/alta-monedas/*.py
+
+# Piezas para imprimir (tarjeta, banner): pesadas, sólo en esta PC
+tools/banner/
+tools/tarjeta/
