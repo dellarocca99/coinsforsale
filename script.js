@@ -420,6 +420,16 @@ function renderItems(items) {
     }
   });
 
+  // Aviso de MonedAR: franja después de la octava moneda, sólo en la página 1
+  // y sólo si el resultado incluye monedas argentinas.
+  if (currentPage === 1 && items.some(i => i.country === "Argentina")) {
+    const promo = document.createElement("aside");
+    promo.className = "monedar monedar-grid";
+    promo.setAttribute("aria-label", "MonedAR");
+    promo.innerHTML = monedarHtml();
+    grid.insertBefore(promo, grid.children[8] || null);
+  }
+
   grid.querySelectorAll(".nav").forEach(btn => {
     btn.addEventListener("click", e => {
       e.stopPropagation();

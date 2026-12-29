@@ -1371,6 +1371,68 @@ button.footer-link { background: none; border: none; cursor: pointer; }
   white-space: nowrap;
 }
 
+/* ── MonedAR ─ aviso de la app (colores propios de la app) ─ */
+.monedar {
+  --m-navy:    #0e2a47;
+  --m-celeste: #6cace4;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  background: linear-gradient(105deg, #0b1b2b 0%, var(--m-navy) 60%, #1b4a78 100%);
+  border: 1px solid rgba(108, 172, 228, 0.38);
+  border-radius: var(--radius);
+}
+#grid { grid-auto-flow: dense; } /* que la franja no deje huecos en la fila anterior */
+.monedar-grid { grid-column: 1 / -1; }
+.monedar-item { margin-top: var(--s-6); }
+
+.monedar-body { position: relative; z-index: 1; padding: var(--s-5); padding-right: 194px; }
+.monedar-brand {
+  display: flex; align-items: center; gap: var(--s-3);
+  font-weight: 500; font-size: var(--fs-md); color: #fff;
+}
+.monedar-brand img { width: 36px; height: 36px; border-radius: 9px; }
+.monedar-brand small {
+  font-size: var(--fs-2xs); font-weight: 400; letter-spacing: var(--tr-wide);
+  text-transform: uppercase; color: var(--m-celeste);
+}
+.monedar-title {
+  font-family: var(--font-serif); font-size: 2rem; font-weight: 500;
+  line-height: var(--lh-tight); color: #fff; margin-top: var(--s-3);
+}
+.monedar-text { font-size: var(--fs-base); color: #c9d8e6; margin-top: var(--s-2); max-width: 52ch; }
+.monedar-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: var(--s-4); }
+/* Insignias oficiales de las tiendas: no cambiarles color, forma ni proporción */
+.monedar-badge     { display: block; height: 40px; border-radius: 6px; }
+.monedar-badge img { display: block; height: 40px; width: auto; }
+.monedar-badge:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.monedar-free { font-size: var(--fs-xs); color: #c9d8e6; margin-left: var(--s-1); }
+
+/* Teléfono apoyado en el borde inferior: se ven los años y el hueco de 1898 */
+.monedar-phone {
+  position: absolute; bottom: -18px; right: 16px; width: 164px;
+  overflow: hidden; border: 5px solid #05090e; border-radius: 20px; transform: rotate(5deg);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 40px rgba(0, 0, 0, 0.5);
+}
+.monedar-phone img { display: block; width: 100%; height: auto; }
+
+/* Ancho completo (home en compu) */
+@container (min-width: 700px) {
+  .monedar-body  { padding: var(--s-6) 340px var(--s-6) var(--s-6); }
+  .monedar-title { font-size: 2.6rem; }
+  .monedar-phone { width: 260px; right: 48px; }
+}
+/* Celular */
+@container (max-width: 400px) {
+  .monedar-body  { padding: var(--s-4) 158px var(--s-4) var(--s-4); }
+  .monedar-brand small { display: none; }
+  .monedar-title { font-size: 1.75rem; }
+  .monedar-text  { font-size: var(--fs-sm); }
+  .monedar-links { margin-right: -142px; }
+  .monedar-phone { width: 124px; right: 14px; bottom: 94px; }
+}
+
 /* ── Responsive ────────────────────────────────────────── */
 @media (max-width: 800px) {
   .detail-layout {

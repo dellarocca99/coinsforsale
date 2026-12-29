@@ -54,6 +54,12 @@
       sold_notice:          "Este artículo ya no está disponible.",
       sold_on:              "Vendido el",
       new_badge:            "Nuevo",
+      monedar_kicker:       "Nuestra app",
+      monedar_title:        "¿Qué años te faltan?",
+      monedar_text:         "Marcá las monedas argentinas que tenés, de 1881 a hoy, y mirá al instante cuáles te faltan de cada serie.",
+      monedar_free:         "Descarga gratuita",
+      monedar_alt_ios:      "Descárgalo en el App Store",
+      monedar_alt_play:     "Descargar en Google Play",
     },
     en: {
       tagline:              "Premium Numismatic Pieces",
@@ -107,6 +113,12 @@
       sold_notice:          "This item is no longer available.",
       sold_on:              "Sold on",
       new_badge:            "New",
+      monedar_kicker:       "Our app",
+      monedar_title:        "Which years are you missing?",
+      monedar_text:         "Mark the Argentine coins you own, from 1881 to today, and see at a glance which ones each series is missing. App in Spanish.",
+      monedar_free:         "Free download",
+      monedar_alt_ios:      "Download on the App Store",
+      monedar_alt_play:     "Get it on Google Play",
     },
   };
 
@@ -146,6 +158,20 @@
       : "Hola! Me interesa este artículo:";
     return `${intro}\n\n${title}\n${countryLabel}: ${country}\n\n${link}`;
   };
+
+  // Aviso de la app MonedAR (home y fichas de monedas argentinas).
+  window.monedarHtml = () => `
+  <div class="monedar-body">
+    <p class="monedar-brand"><img src="images/monedar.svg" width="36" height="36" alt=""><span>MonedAR</span><small>${window.t("monedar_kicker")}</small></p>
+    <p class="monedar-title">${window.t("monedar_title")}</p>
+    <p class="monedar-text">${window.t("monedar_text")}</p>
+    <p class="monedar-links">
+      <a class="monedar-badge" href="https://apps.apple.com/ar/app/monedar-monedas-argentinas/id6845100047" target="_blank" rel="noopener"><img src="images/appstore-${window.getLang()}.svg" width="120" height="40" alt="${window.t("monedar_alt_ios")}"></a>
+      <a class="monedar-badge" href="https://play.google.com/store/apps/details?id=com.monedar.app" target="_blank" rel="noopener"><img src="images/googleplay-${window.getLang()}.png" width="134" height="40" alt="${window.t("monedar_alt_play")}"></a>
+      <span class="monedar-free">${window.t("monedar_free")}</span>
+    </p>
+  </div>
+  <div class="monedar-phone" aria-hidden="true"><img src="images/monedar-app.webp" width="520" height="1100" alt="" loading="lazy"></div>`;
 
 })();
 

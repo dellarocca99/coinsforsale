@@ -188,6 +188,8 @@ function renderItem(item) {
           </svg>
           ${t("whatsapp_btn")}
         </button>` : ""}
+
+        ${item.country === "Argentina" && !item.book ? `<aside class="monedar monedar-item" aria-label="MonedAR">${monedarHtml()}</aside>` : ""}
       </div>
 
     </div>`;
