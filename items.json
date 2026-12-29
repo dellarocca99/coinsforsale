@@ -1764,7 +1764,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 60,
+    "price": 42,
     "condition": "F",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1784,7 +1784,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 15,
+    "price": 10.5,
     "condition": "AG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1804,7 +1804,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 20,
+    "price": 14,
     "condition": "G",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1824,7 +1824,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 27,
+    "price": 19,
     "condition": "VG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1844,7 +1844,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 28,
+    "price": 20,
     "condition": "VG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1864,7 +1864,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 32,
+    "price": 22,
     "condition": "F",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1884,7 +1884,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 26,
+    "price": 18,
     "condition": "VG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1904,7 +1904,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 30,
+    "price": 21,
     "condition": "F",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1924,7 +1924,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 70,
+    "price": 49,
     "condition": "VF",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1944,7 +1944,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 26,
+    "price": 18,
     "condition": "F",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1964,7 +1964,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 28,
+    "price": 20,
     "condition": "F",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -1998,7 +1998,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 16,
+    "price": 11,
     "condition": "G",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -2018,7 +2018,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 12,
+    "price": 8,
     "condition": "AG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -2038,7 +2038,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 14,
+    "price": 10,
     "condition": "AG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -2058,7 +2058,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 12,
+    "price": 8,
     "condition": "AG",
     "country": "Argentina",
     "composition": "Cu Ni",
@@ -2078,7 +2078,7 @@
   },
   {
     "denomination": "20 Centavos",
-    "price": 22,
+    "price": 15,
     "condition": "VG",
     "country": "Argentina",
     "composition": "Cu Ni",
