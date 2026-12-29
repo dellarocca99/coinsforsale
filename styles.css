@@ -1471,6 +1471,13 @@ button.footer-link { background: none; border: none; cursor: pointer; }
   .item-price { font-size: 2rem; }
 }
 
+/* El menú del footer (4 links en la home) pasa a dos renglones */
+@media (max-width: 640px) {
+  .footer-nav  { flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-4); }
+  .footer-sep  { display: none; }
+  .footer-link { white-space: nowrap; }
+}
+
 @media (max-width: 480px) {
   #grid, #books-grid {
     grid-template-columns: 1fr 1fr;
