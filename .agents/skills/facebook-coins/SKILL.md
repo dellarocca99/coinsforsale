@@ -83,6 +83,7 @@ País y año no van en el punteo: ya están en la línea bajo el título, igual 
 | `pausado` | Un admin congeló el grupo; queda fuera del plan |
 | `variante` | Variación de texto del modo individual |
 | `_excluidos` | Grupos donde no se publica nunca, con el motivo |
+| `_monedas_excluidas` | Monedas (índice de `items.json` → título) que **nunca** van a Facebook: `plan_tanda.py` no las elige y corta si llegan por `--indices`. Hoy: el oro 5 Pesos 1882, el Trade Dollar 1875-S y el Morgan 1895-O (pedido del usuario, 06-12) |
 
 **Regla dura: si el slug no está en `groups.json`, no se publica ahí.** El script corta con error. Un grupo nuevo se releva primero (¿promo? ¿precio? ¿prefijo `[VENDO]`? ¿idioma? ¿formulario de compraventa en vez de composer libre?) y recién después entra al archivo. Nunca asumas `promo: true` por default para un grupo desconocido.
 

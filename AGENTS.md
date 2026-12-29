@@ -6,6 +6,13 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 A static numismatic (coin-selling) storefront. No build tools, frameworks, or package manager — open `index.html` directly in a browser or serve with any static file server (e.g. `python -m http.server`).
 
+## Workflow
+
+Todo cambio pasa por etapas con OK del usuario entre ellas (en Claude Code cada etapa es un subagente; ver `.claude/skills/flujo/SKILL.md`):
+- **Web**: idea → spec en `docs/ideas/NNN-slug.md` (formato en `docs/ideas/README.md`) → OK → implementar (sin commit) → probar en el navegador → OK → commit + push.
+- **Catálogo** (altas, bajas, modificaciones): preparar en local siguiendo `.agents/skills/alta-monedas/SKILL.md` → revisar con `python -X utf8 .agents/skills/alta-monedas/validate_items.py` y el checklist del reviewer → OK → commit + push → `ml_sync` vista previa → OK → `--apply` → regenerar hojas.
+- **Vía rápida**: ventas y sincronización con ML directo con `mercadolibre-sync`.
+
 ## Architecture
 
 - **`items.json`** — single source of truth for all listings. Fields: `id`, `title`, `price`, `condition`, `country`, `year`, `quantity` (optional, internal stock — default 1, **never shown on the site**), `description` (optional), `images` (array of paths relative to root).

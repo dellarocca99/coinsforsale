@@ -165,5 +165,11 @@
     "monedas-argentinas-errores-variantes": "Grupo de ESTUDIO, no de venta: las publicaciones comerciales estan prohibidas. NO PUBLICAR. https://www.facebook.com/groups/argentina.errores",
     "rifas-numismatica-argentina": "De rifas, no de venta directa. https://www.facebook.com/groups/140978016455255",
     "numismatica-del-sud": "Solicitud de ingreso pendiente, todavia no sos miembro. https://www.facebook.com/groups/413899087310975"
+  },
+  "_monedas_excluidas_nota": "Monedas que NUNCA van a las tandas de Facebook (ni por seleccion automatica ni con --indices). Clave = indice en items.json (estable, append-only); valor = titulo de referencia. Pedido del usuario 2026-12-06.",
+  "_monedas_excluidas": {
+    "258": "5 Pesos \"Un Argentino\" 1882 (oro)",
+    "236": "Trade Dollar 1875-S (chopmarks)",
+    "253": "1 Dollar \"Morgan\" 1895-O"
   }
 }

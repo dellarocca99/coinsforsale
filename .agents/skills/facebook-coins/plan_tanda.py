@@ -59,14 +59,22 @@ def load_posted():
         return json.load(f)
 
 
-def publicables(items):
-    """Coins that can be posted: for sale, not a book, with a full spec sheet.
+def excluidas(groups):
+    """Indices the user never wants in a Facebook batch (groups.json ->
+    _monedas_excluidas). Keyed by items.json index, which is stable."""
+    return {int(k) for k in groups.get("_monedas_excluidas", {})}
+
+
+def publicables(items, fuera=()):
+    """Coins that can be posted: for sale, not a book, with a full spec sheet,
+    and not in the user's never-post list.
 
     Requiring numista_id drops the Blister Mundial 1978, the only item without
     a Numista type (it is a set, not a coin).
     """
     return [(n, i) for n, i in enumerate(items)
-            if not i.get("sold") and not i.get("book") and i.get("numista_id")]
+            if not i.get("sold") and not i.get("book") and i.get("numista_id")
+            and n not in fuera]
 
 
 def es_nueva(item, hoy):
@@ -80,7 +88,8 @@ def es_nueva(item, hoy):
 
 # -- Coin selection ---------------------------------------
 
-def elegir(items, n_premium, n_variadas, posted=None, grupos=None, hoy=None):
+def elegir(items, n_premium, n_variadas, posted=None, grupos=None, hoy=None,
+           fuera=()):
     """Picks the batch. A recurring run must not keep picking the same coins:
 
       * a coin already posted in every group available today is dropped
@@ -101,7 +110,7 @@ def elegir(items, n_premium, n_variadas, posted=None, grupos=None, hoy=None):
         n, i = x
         return (str(n) in con_post, not es_nueva(i, hoy), -(i.get("price") or 0))
 
-    pool = [(n, i) for n, i in publicables(items) if pendiente(n)]
+    pool = [(n, i) for n, i in publicables(items, fuera) if pendiente(n)]
     elegidas, titulos, paises = [], set(), set()
 
     def tomar(n, i):
@@ -318,16 +327,21 @@ def main():
     groups = grupos_hoy(todos, hoy)
     fuera = [k for k in todos if not k.startswith("_") and k not in groups]
 
+    nunca = excluidas(todos)
     if args.indices:
         indices = [int(x) for x in args.indices.split(",")]
         for n in indices:
             if items[n].get("sold") or items[n].get("book"):
                 raise SystemExit("El indice %d esta vendido o es un libro." % n)
+            if n in nunca:
+                raise SystemExit("El indice %d esta en groups.json -> "
+                                 "_monedas_excluidas: no va a Facebook." % n)
     else:
         destinos_hoy = {k: g for k, g in groups.items()
                         if isinstance(g.get("promo"), bool)}
         indices = elegir(items, args.premium, args.variadas,
-                         posted=posted, grupos=destinos_hoy, hoy=ahora)
+                         posted=posted, grupos=destinos_hoy, hoy=ahora,
+                         fuera=nunca)
 
     rate = R.get_rate(args.rate)
     eventos = R.eventos_proximos(fecha) if args.eventos else []

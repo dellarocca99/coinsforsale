@@ -6,6 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A static numismatic (coin-selling) storefront. No build tools, frameworks, or package manager — open `index.html` directly in a browser or serve with any static file server (e.g. `python -m http.server`).
 
+## Workflow (orquestador + subagentes)
+
+La sesión principal **orquesta**: no edita código ni `items.json` a mano, delega en los subagentes de `.claude/agents/` y pide los OK al usuario entre etapas. Procedimiento completo en la skill **`flujo`** (`.claude/skills/flujo/SKILL.md`) — cargala apenas el pedido caiga en alguno de estos pipelines:
+
+- **Web** (feature, mejora, bug): `ideas` → spec en `docs/ideas/` → OK → `ejecutor` → `tester` (FAIL ⇒ `ejecutor`) → OK → `ejecutor` commit+push.
+- **Catálogo** (alta, baja, cambio de precio/datos/fotos): `abm` → `reviewer` (observaciones ⇒ `abm`) → OK → `ejecutor` commit+push → `ejecutor` ML vista previa → OK → `--apply` → hojas → `tester` smoke.
+- **Vía rápida** ("vendí X", sincronizar ML, estado): directo a `ejecutor`.
+- Preguntas, lecturas, Facebook, etiquetas sueltas: directo, sin pipeline.
+
+Reglas de catálogo y fuentes de tirada por país: skill **`alta-monedas`** (validador: `python -X utf8 .claude/skills/alta-monedas/validate_items.py`). `abm` y `reviewer` tienen una guarda (`.claude/hooks/guard.py`) que les bloquea commit, push y `--apply`; `ideas` solo puede escribir en `docs/ideas/`; `tester` no tiene shell ni edición. Los agentes se cargan al abrir la sesión: si se editan, abrir una sesión nueva.
+
 ## Architecture
 
 - **`items.json`** — single source of truth for all listings. Fields: `id`, `title`, `price`, `condition`, `country`, `year`, `quantity` (optional, internal stock — default 1, **never shown on the site**), `ml` (optional — `false` = sold only on the site, never listed on MercadoLibre), `ml_condition` / `ml_category` (optional per-item ML overrides, e.g. used catalogs without ISBN), `mintage` (optional integer, shown as "Tirada"; only when the figure for that exact year/mint/strike is certain — for US coins the source of truth is PCGS CoinFacts, falling back to Numista only when PCGS has no figure; for Uruguay, monedasuruguay.com), `variety` / `variety_en` (optional, shown as "Variante"), `description` (optional), `images` (array of paths relative to root), `addedon` (`DD-MM-YYYY`, load date — the coin shows a "Nuevo" ribbon for 1 month while unsold), `featured` (optional override of the home ordering: `true` pins it to the top, `false` sinks it).

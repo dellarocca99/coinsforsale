@@ -19,3 +19,8 @@ tools/etiquetas/salida/
 # Skill de Facebook: scripts versionados (el registro _posted.json y _plan.json no)
 !.claude/skills/facebook-coins/*.py
 !.agents/skills/facebook-coins/*.py
+
+# Workflow multi-agente: guardas y validador versionados
+!.claude/hooks/*.py
+!.claude/skills/alta-monedas/*.py
+!.agents/skills/alta-monedas/*.py
